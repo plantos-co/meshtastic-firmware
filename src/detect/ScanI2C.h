@@ -120,6 +120,7 @@ class ScanI2C
         LSM6DSOX,
         CW2217,
         SGP40,
+        AS7341,
     } DeviceType;
 
     // typedef uint8_t DeviceAddress;

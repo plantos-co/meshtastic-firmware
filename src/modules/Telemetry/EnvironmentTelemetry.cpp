@@ -83,6 +83,10 @@ extern void drawCommonHeader(OLEDDisplay *display, int16_t x, int16_t y, const c
 #include "Sensor/TSL2591Sensor.h"
 #endif
 
+#if __has_include(<Adafruit_AS7341.h>)
+#include "Sensor/AS7341Sensor.h"
+#endif
+
 #if __has_include(<ClosedCube_OPT3001.h>)
 #include "Sensor/OPT3001Sensor.h"
 #endif
@@ -372,6 +376,9 @@ void EnvironmentTelemetryModule::i2cScanFinished(ScanI2C *i2cScanner)
 #endif
 #if __has_include(<Adafruit_TSL2591.h>)
     addSensor<TSL2591Sensor>(i2cScanner, ScanI2C::DeviceType::TSL2591);
+#endif
+#if __has_include(<Adafruit_AS7341.h>)
+    addSensor<AS7341Sensor>(i2cScanner, ScanI2C::DeviceType::AS7341);
 #endif
 #if __has_include(<ClosedCube_OPT3001.h>)
     addSensor<OPT3001Sensor>(i2cScanner, ScanI2C::DeviceType::OPT3001);
