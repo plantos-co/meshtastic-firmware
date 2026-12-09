@@ -1006,8 +1006,8 @@ void ScanI2CTwoWire::scanPort(I2CPort port, uint8_t *address, uint8_t asize)
                 break;
 
             case AS7341_ADDR:
-                registerValue = getRegisterValue(ScanI2CTwoWire::RegisterLocation(addr, 0x91), 1);
-                if ((registerValue & 0xFC) == 0x24) {
+                registerValue = getRegisterValue(ScanI2CTwoWire::RegisterLocation(addr, 0x92), 1);
+                if (registerValue == 0x24) {
                     type = AS7341;
                     logFoundDevice("AS7341", (uint8_t)addr.address);
                 }
