@@ -40,6 +40,9 @@ class PlantosModule : public SinglePortModule, public ScanI2CConsumer, private c
     uint8_t sequence = 0;
     bool initialized = false;
     uint32_t lastReadMs = 0;
+    bool ledEnabled = true;
+    uint8_t sleepStartHour = 0;
+    uint8_t sleepEndHour = 0;
 };
 
 } // namespace plantos

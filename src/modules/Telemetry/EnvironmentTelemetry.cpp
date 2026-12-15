@@ -377,7 +377,7 @@ void EnvironmentTelemetryModule::i2cScanFinished(ScanI2C *i2cScanner)
 #if __has_include(<Adafruit_TSL2591.h>)
     addSensor<TSL2591Sensor>(i2cScanner, ScanI2C::DeviceType::TSL2591);
 #endif
-#if __has_include(<Adafruit_AS7341.h>)
+#if __has_include(<Adafruit_AS7341.h>) && !defined(PLANTOS_SENSOR_MODULE)
     addSensor<AS7341Sensor>(i2cScanner, ScanI2C::DeviceType::AS7341);
 #endif
 #if __has_include(<ClosedCube_OPT3001.h>)

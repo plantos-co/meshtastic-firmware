@@ -121,6 +121,9 @@
 #include "modules/SerialModule.h"
 #endif
 
+#ifdef PLANTOS_SENSOR_MODULE
+#include "modules/Plantos/PlantosModule.h"
+#endif
 #if !MESHTASTIC_EXCLUDE_DROPZONE
 #include "modules/DropzoneModule.h"
 #endif
@@ -294,6 +297,9 @@ void setupModules()
         new HealthTelemetryModule();
     }
 #endif
+#endif
+#ifdef PLANTOS_SENSOR_MODULE
+    plantosModule = new plantos::PlantosModule();
 #endif
 #if HAS_TELEMETRY && !MESHTASTIC_EXCLUDE_POWER_TELEMETRY && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
     if (moduleConfig.has_telemetry &&

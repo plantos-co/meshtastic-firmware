@@ -10,6 +10,8 @@
 #define I2C_SDA1 7
 #define I2C_SCL1 6
 
+#define PLANTOS_SENSOR_MODULE 1
+
 #define VEXT_ENABLE Vext // active low, powers the oled display and the lora antenna boost
 #define BUTTON_PIN 0
 

@@ -51,6 +51,21 @@ int32_t PlantosModule::runOnce()
     if (!initialized || !sensor)
         return 1000;
 
+    // sleepStartHour/sleepEndHour define the ACTIVE window (sent by app as "Active from X to Y")
+    if (sleepStartHour != sleepEndHour) {
+        uint32_t rtcTime = getValidTime(RTCQuality::RTCQualityNone);
+        if (rtcTime > 0) {
+            uint8_t hour = (rtcTime % 86400) / 3600;
+            bool active;
+            if (sleepStartHour <= sleepEndHour)
+                active = (hour >= sleepStartHour && hour < sleepEndHour);
+            else
+                active = (hour >= sleepStartHour || hour < sleepEndHour);
+            if (!active)
+                return 60000;
+        }
+    }
+
     uint32_t now = millis();
     if (lastReadMs != 0 && (now - lastReadMs) < cadenceMs)
         return cadenceMs / 4;
@@ -193,6 +208,18 @@ void PlantosModule::applyConfig(const ConfigPacket *cfg, uint32_t from)
         LOG_INFO("Plantos: cadence set to %u ms", cadenceMs);
     }
 
+    ledEnabled = cfg->led_enabled != 0;
+    LOG_INFO("Plantos: LED %s", ledEnabled ? "enabled" : "disabled");
+
+    if (cfg->sleep_start_hour < 24 && cfg->sleep_end_hour < 24) {
+        sleepStartHour = cfg->sleep_start_hour;
+        sleepEndHour = cfg->sleep_end_hour;
+        if (sleepStartHour != sleepEndHour)
+            LOG_INFO("Plantos: sleep schedule %02u:00–%02u:00", sleepStartHour, sleepEndHour);
+        else
+            LOG_INFO("Plantos: sleep schedule disabled");
+    }
+
     if (sensor)
         sensor->configure(reinterpret_cast<const uint8_t *>(cfg), sizeof(ConfigPacket));
 
@@ -225,8 +252,12 @@ void PlantosModule::loadConfig()
     Preferences prefs;
     prefs.begin(PREFS_NS, true);
     cadenceMs = prefs.getUInt("cadence", 60000);
+    ledEnabled = prefs.getBool("led", true);
+    sleepStartHour = prefs.getUChar("sleepStart", 0);
+    sleepEndHour = prefs.getUChar("sleepEnd", 0);
     prefs.end();
-    LOG_INFO("Plantos: config loaded (cadence=%u ms)", cadenceMs);
+    LOG_INFO("Plantos: config loaded (cadence=%u ms, led=%s, sleep=%02u-%02u)",
+             cadenceMs, ledEnabled ? "on" : "off", sleepStartHour, sleepEndHour);
 }
 
 void PlantosModule::saveConfig()
@@ -234,6 +265,9 @@ void PlantosModule::saveConfig()
     Preferences prefs;
     prefs.begin(PREFS_NS, false);
     prefs.putUInt("cadence", cadenceMs);
+    prefs.putBool("led", ledEnabled);
+    prefs.putUChar("sleepStart", sleepStartHour);
+    prefs.putUChar("sleepEnd", sleepEndHour);
     prefs.end();
     LOG_INFO("Plantos: config saved");
 }
