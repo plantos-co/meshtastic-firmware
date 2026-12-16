@@ -14,6 +14,7 @@ struct BufferedReading {
 };
 
 static constexpr uint16_t BUFFER_CAPACITY = 512;
+static constexpr uint16_t FLASH_BUFFER_CAPACITY = 128;
 
 class PlantosBuffer {
   public:
@@ -22,6 +23,9 @@ class PlantosBuffer {
     bool peek(BufferedReading *out) const;
     void markSynced(uint16_t count);
     void clear();
+
+    void saveToFlash();
+    void loadFromFlash();
 
   private:
     BufferedReading entries[BUFFER_CAPACITY];

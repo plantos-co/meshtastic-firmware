@@ -25,6 +25,7 @@ PlantosModule::PlantosModule()
       concurrency::OSThread("Plantos")
 {
     loadConfig();
+    buffer.loadFromFlash();
     setIntervalFromNow(5000);
 }
 
@@ -92,6 +93,7 @@ int32_t PlantosModule::runOnce()
 
     if (!sendReading(readings, count, (uint8_t)sensor->sensorType())) {
         LOG_WARN("Plantos: send failed, buffered (%u unsynced)", buffer.unsynced());
+        buffer.saveToFlash();
     } else {
         buffer.markSynced(1);
     }
@@ -173,8 +175,10 @@ bool PlantosModule::flushBuffer()
         flushed++;
     }
 
-    if (flushed > 0)
+    if (flushed > 0) {
         LOG_INFO("Plantos: flushed %u buffered readings (%u remaining)", flushed, buffer.unsynced());
+        buffer.saveToFlash();
+    }
 
     return flushed > 0;
 }
